@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goal Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--tx:#17223b;--mut:#65708a;--bd:#dde4e0;--pri:#0f9b7a;--pri-t:#dcf4ec;--bad:#d64545;--warn:#c77b0a;--ok:#0f9b7a;--ink:#17223b;--on-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--tx:#eaf0f7;--mut:#98a4bd;--bd:#27334f;--pri:#2fd0a6;--pri-t:#12362f;--bad:#ff7b7b;--warn:#f0ae45;--ink:#0b101c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--tx:#eaf0f7;--mut:#98a4bd;--bd:#27334f;--pri:#2fd0a6;--pri-t:#12362f;--bad:#ff7b7b;--warn:#f0ae45;--ink:#0b101c;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.mut{color:var(--mut)} .bad{color:var(--bad)} .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center} .sp{justify-content:space-between}
+.btn{border:1px solid var(--bd);background:var(--card);padding:.55rem .95rem;border-radius:10px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--pri)} .btn.pri{background:var(--pri);border-color:var(--pri);color:#04271e;font-weight:700}
+.btn.sm{padding:.25rem .65rem;min-height:32px;font-size:.88rem} .btn.danger{color:var(--bad)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+input,select,textarea{width:100%;padding:.6rem .75rem;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+label{display:block;font-weight:500;margin:.8rem 0 .25rem} .err{color:var(--bad);font-size:.85rem;min-height:1em}
+
+/* welcome / landing page */
+#welcome{min-height:100vh;display:grid;place-items:center;padding:2rem;background:var(--ink);color:#fff;text-align:center}
+.welcome-inner{max-width:760px;width:100%;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+.welcome-logo{width:92px;height:92px;border-radius:26px;display:grid;place-items:center;background:var(--pri);color:#06281f;font-size:2.6rem;font-weight:700;box-shadow:0 12px 40px rgba(15,155,122,.22)}
+#welcome h1{font-size:clamp(2.8rem,8vw,5.5rem);letter-spacing:-.04em}
+#welcome p{max-width:540px;color:#c3cde3;font-size:1.1rem;margin:0}
+.welcome-points{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin:.4rem 0 1rem}
+.welcome-points span{border:1px solid #3a4560;border-radius:999px;padding:.45rem .8rem;color:#dce5f5;font-size:.9rem}
+.welcome-enter{min-width:180px;padding:.85rem 1.4rem;font-size:1.05rem;border-radius:12px}
+
+/* auth */
+#auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.hero{background:var(--ink);color:var(--on-ink);padding:3rem;display:flex;flex-direction:column;justify-content:center;gap:1.2rem}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem)} .hero p{color:#b9c4dc;max-width:34ch;margin:0}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pri) calc(var(--p)*1%),var(--bd) 0)}
+.ring b{width:92px;height:92px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font:700 1.5rem "Bricolage Grotesque",sans-serif;color:var(--on-ink)}
+.panel{padding:2rem;display:flex;align-items:center;justify-content:center}
+.panel>div{width:100%;max-width:380px}
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem}.tabs .btn[aria-selected=true]{background:var(--pri-t);border-color:var(--pri)}
+/* app shell */
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--ink);color:var(--on-ink);padding:1.2rem;display:flex;flex-direction:column;gap:.3rem;position:sticky;top:0;height:100vh}
+aside h2{font-size:1.5rem;margin-bottom:1rem}
+aside .nav{display:flex;flex-direction:column;gap:.2rem}
+.nav button{background:none;border:0;color:#c3cde3;text-align:left;padding:.65rem .8rem;border-radius:10px;cursor:pointer;display:flex;gap:.6rem;align-items:center}
+.nav button[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+.nav .n{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:.75rem;padding:0 .45rem}
+.user{margin-top:auto;font-size:.9rem;color:#c3cde3}
+main{padding:1.5rem;max-width:1100px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.7rem;margin-bottom:1.2rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:1rem}
+.stat b{display:block;font:700 2rem "Bricolage Grotesque",sans-serif}
+.big{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--on-ink);border-radius:18px;padding:1.5rem;margin-bottom:1rem}
+.big .ring b{background:var(--ink)} .big h2{font-size:1.6rem}.big p{margin:.3rem 0 0;color:#b9c4dc}
+.two{display:grid;gap:1rem;grid-template-columns:1fr 1fr;margin-top:1rem}
+.bar{height:10px;background:var(--bd);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .3s}
+.badge{font-size:.78rem;padding:.1rem .55rem;border-radius:99px;background:var(--bd)}
+.p-High{background:#fde2e2;color:#a12828}.p-Medium{background:#fdecc8;color:#8a5200}.p-Low{background:#d9f3e8;color:#0b6b52}
+.s-Completed{background:var(--pri-t);color:var(--pri)}
+.goal{display:flex;flex-direction:column;gap:.6rem}.goal h3{font-size:1.1rem}.goal p{margin:0;font-size:.9rem}
+input[type=range]{padding:0;border:0;accent-color:var(--pri)}
+.tools{display:grid;gap:.6rem;grid-template-columns:2fr repeat(4,1fr);margin-bottom:1rem}
+.list{display:flex;flex-direction:column;gap:.6rem;padding:0;margin:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--bd)}.list li:last-child{border:0}
+.empty{text-align:center;padding:2rem;color:var(--mut)}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);width:min(480px,94vw);padding:1.3rem}
+dialog::backdrop{background:rgba(10,15,30,.55)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:10px;z-index:99}
+@media (max-width:820px){
+ #auth{grid-template-columns:1fr}.hero{padding:2rem}
+ #app{grid-template-columns:1fr}
+ aside{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom,0px));z-index:20}
+ aside h2,.user{display:none}.nav{flex-direction:row!important;width:100%;justify-content:space-around}
+ .nav button{flex-direction:column;gap:0;font-size:.75rem;align-items:center;text-align:center;position:relative}
+ .nav .n{position:absolute;top:2px;right:6px;margin:0}
+ main{padding:1rem 1rem 5.5rem}.two{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="welcome">
+ <div class="welcome-inner">
+  <div class="welcome-logo" aria-hidden="true">S</div>
+  <h1>Goal Tracker</h1>
+  <p>Your goals. Your pace. Your progress. Build better habits, stay organized, and turn small steps into meaningful achievements.</p>
+  <div class="welcome-points">
+   <span>🎯 Set goals</span><span>📈 Track progress</span><span>⏰ Meet deadlines</span>
+  </div>
+  <button class="btn pri welcome-enter" id="enterBtn" data-act="enter">Enter&nbsp; →</button>
+  <p style="font-size:.85rem">A simple space to plan your next step.</p>
+ </div>
+</section>
+
+<section id="auth" hidden>
+ <div class="hero"><div class="ring" style="--p:72"><b>72%</b></div><h1>Goal Tracker</h1><p>Set goals, break them into steady progress, and see how far you have come.</p></div>
+ <div class="panel"><div>
+  <div class="tabs" role="tablist"><button class="btn" role="tab" id="tLogin" aria-selected="true" data-act="tab" data-t="login">Log in</button><button class="btn" role="tab" id="tReg" aria-selected="false" data-act="tab" data-t="reg">Create account</button></div>
+  <div id="fReg" hidden><label for="rn">Name</label><input id="rn" autocomplete="name"></div>
+  <label for="em">Email</label><input id="em" type="email" autocomplete="email">
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="err" id="aerr" role="alert"></div>
+  <div class="row"><button class="btn pri" id="go" data-act="auth">Log in</button><button class="btn" data-act="demo">Try the demo account</button></div>
+  <p class="mut" style="font-size:.85rem">Accounts are stored only in this browser. New accounts start with sample goals.</p>
+ </div></div>
+</section>
+
+<div id="app" hidden>
+ <aside><h2>Goal Tracker</h2><nav class="nav" id="nav" aria-label="Main"></nav><div class="user"><div id="who"></div><button class="btn sm" data-act="logout" style="margin-top:.5rem">Log out</button></div></aside>
+ <main id="view"></main>
+</div>
+
+<dialog id="dlg"><h2 id="dt">New goal</h2>
+ <form id="gf" novalidate>
+  <input type="hidden" id="gid">
+  <label for="gt">Goal title</label><input id="gt" maxlength="80"><div class="err" id="e-title"></div>
+  <label for="gn">Notes (optional)</label><textarea id="gn" rows="2" maxlength="200"></textarea>
+  <div class="f2"><div><label for="gc">Category</label><select id="gc"></select></div><div><label for="gp">Priority</label><select id="gp"><option>High</option><option selected>Medium</option><option>Low</option></select></div></div>
+  <div class="f2"><div><label for="gd">Target date</label><input id="gd" type="date"><div class="err" id="e-date"></div></div><div><label for="gs">Status</label><select id="gs"><option>Not Started</option><option>In Progress</option><option>Completed</option></select></div></div>
+  <label for="gr">Progress: <span id="grv">0</span>%</label><input id="gr" type="range" min="0" max="100" step="5" value="0">
+  <div class="row" style="margin-top:1rem;justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit">Save goal</button></div>
+ </form>
+</dialog>
+<div id="toast" hidden></div>
+
+<script>
+/* ===== utils ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['Study','Health','Career','Finance','Personal','Other'];
+const PRI={High:0,Medium:1,Low:2};
+const D={iso:(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),
+ add(n){const d=new Date();d.setDate(d.getDate()+n);return D.iso(d)},
+ left:s=>Math.round((new Date(s+'T00:00')-new Date(D.iso()+'T00:00'))/864e5),
+ fmt:s=>new Date(s+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+
+/* ===== module: Store (database layer – swap for an API/DB later) ===== */
+const Store=(()=>{const m={};return{
+ get(k,d){if(k in m)return m[k];try{const v=localStorage.getItem(k);return v==null?d:(m[k]=JSON.parse(v))}catch(e){return d}},
+ set(k,v){m[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}}})();
+
+/* ===== module: Auth ===== */
+const Auth={
+ async hash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stride:'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')},
+ users:()=>Store.get('st_users',{}),
+ user:()=>Store.get('st_session',null),
+ async register(name,email,pw){
+  email=email.trim().toLowerCase();
+  if(name.trim().length<2)return'Enter your name (at least 2 characters).';
+  if(!/^\S+@\S+\.\S+$/.test(email))return'Enter a valid email address, like name@example.com.';
+  if(pw.length<6)return'Use a password with at least 6 characters.';
+  const u=Auth.users();if(u[email])return'An account with this email already exists. Log in instead.';
+  u[email]={name:name.trim(),hash:await Auth.hash(pw)};Store.set('st_users',u);
+  Store.set('st_session',{email,name:name.trim()});Goals.seed(email);return null},
+ async login(email,pw){
+  email=email.trim().toLowerCase();if(!email||!pw)return'Enter your email and password.';
+  const rec=Auth.users()[email];
+  if(!rec||rec.hash!==await Auth.hash(pw))return'Email or password is incorrect.';
+  Store.set('st_session',{email,name:rec.name});return null},
+ logout(){Store.set('st_session',null)}
+};
+
+/* ===== module: Goals (CRUD, validation, history log) ===== */
+const Goals={
+ key:()=>'st_goals_'+Auth.user().email,
+ all:()=>Store.get(Goals.key(),[]),
+ save:g=>Store.set(Goals.key(),g),
+ validate(f,isNew){const e={};
+  if(f.title.trim().length<3)e.title='Give your goal a title of at least 3 characters.';
+  if(!f.deadline)e.date='Choose a target date.';
+  else if(isNew&&D.left(f.deadline)<0&&f.status!=='Completed')e.date='The target date is in the past. Pick today or later.';
+  return e},
+ norm(g,old){ /* keep status and progress consistent */
+  g.progress=Math.max(0,Math.min(100,+g.progress||0));
+  if(g.status==='Completed')g.progress=100;
+  else if(g.progress===100)g.status='Completed';
+  else if(g.status==='Not Started'&&g.progress>0)g.status='In Progress';
+  g.completedAt=g.status==='Completed'?(old&&old.completedAt)||D.iso():null;return g},
+ log(g,m){(g.log=g.log||[]).push({t:Date.now(),m})},
+ add(f){const all=Goals.all(),g=Goals.norm({id:'g'+Date.now(),created:D.iso(),log:[],...f});Goals.log(g,'Created goal');all.push(g);Goals.save(all);return g},
+ update(id,f){const all=Goals.all(),g=all.find(x=>x.id===id);if(!g)return;const old={...g};
+  Object.assign(g,f);Goals.norm(g,old);
+  if(g.progress!==old.progress)Goals.log(g,`Progress ${old.progress}% to ${g.progress}%`);
+  if(g.status!==old.status)Goals.log(g,`Status changed to ${g.status}`);
+  Goals.save(all)},
+ remove(id){Goals.save(Goals.all().filter(g=>g.id!==id))},
+ seed(email){const mk=(t,n,c,p,d,s,pr)=>Goals.norm({id:'s'+Math.random().toString(36).slice(2,8),title:t,notes:n,category:c,priority:p,deadline:D.add(d),status:s,progress:pr,created:D.add(-20),
+   log:[{t:Date.now()-864e6,m:'Created goal'}]});
+  Store.set('st_goals_'+email,[
+   mk('Finish the final-year project report','Draft chapters 1 to 4 and send to supervisor.','Study','High',2,'In Progress',60),
+   mk('Run a 5K without stopping','Three runs a week, add 5 minutes each week.','Health','Medium',21,'In Progress',35),
+   mk('Complete the online Python course','Modules 5 to 8 and the final quiz.','Study','Medium',10,'In Progress',45),
+   mk('Save 20,000 for emergency fund','Set aside 2,000 every month.','Finance','High',45,'In Progress',25),
+   mk('Update resume and LinkedIn','Add two recent projects.','Career','Low',-2,'Not Started',0),
+   mk('Read 12 books this year','One book a month.','Personal','Low',60,'Not Started',0),
+   mk('Submit scholarship application','Documents uploaded and reviewed.','Career','High',-6,'Completed',100)])}
+};
+
+/* ===== module: Filters (search, filter, sort) ===== */
+const Filters={s:{q:'',cat:'',pri:'',st:'',sort:'deadline'},
+ apply(list){const s=Filters.s,q=s.q.toLowerCase();
+  const r=list.filter(g=>(!q||(g.title+' '+g.notes).toLowerCase().includes(q))&&(!s.cat||g.category===s.cat)&&(!s.pri||g.priority===s.pri)&&(!s.st||g.status===s.st));
+  const by={deadline:(a,b)=>a.deadline.localeCompare(b.deadline),priority:(a,b)=>PRI[a.priority]-PRI[b.priority],progress:(a,b)=>b.progress-a.progress,newest:(a,b)=>b.created.localeCompare(a.created)};
+  return r.sort(by[s.sort])}};
+
+/* ===== module: Reminders ===== */
+const Reminders={
+ get(){const a=Goals.all().filter(g=>g.status!=='Completed');
+  return{overdue:a.filter(g=>D.left(g.deadline)<0),soon:a.filter(g=>{const l=D.left(g.deadline);return l>=0&&l<=3}),idle:a.filter(g=>g.status==='Not Started'&&D.left(g.deadline)>3)}},
+ count(){const r=Reminders.get();return r.overdue.length+r.soon.length}};
+
+/* ===== module: UI (views) ===== */
+const UI={view:'dash',
+ due(g){const l=D.left(g.deadline);return g.status==='Completed'?`Completed ${D.fmt(g.completedAt)}`:l<0?`Overdue by ${-l} day${l<-1?'s':''}`:l===0?'Due today':`${l} day${l>1?'s':''} left`},
+ badges:g=>`<span class="badge p-${g.priority}">${g.priority}</span><span class="badge">${esc(g.category)}</span><span class="badge ${g.status==='Completed'?'s-Completed':''}">${g.status}</span>`,
+ ring:p=>`<div class="ring" style="--p:${p}"><b>${p}%</b></div>`,
+ toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(UI.tt);UI.tt=setTimeout(()=>t.hidden=true,2400)},
+ nav(){const items=[['dash','🏠','Dashboard'],['goals','🎯','Goals'],['rem','🔔','Reminders'],['hist','🕘','History']],c=Reminders.count();
+  $('#nav').innerHTML=items.map(([k,i,l])=>`<button data-act="nav" data-v="${k}" ${UI.view===k?'aria-current="page"':''}><span>${i}</span>${l}${k==='rem'&&c?`<span class="n">${c}</span>`:''}</button>`).join('')},
+ card(g){return`<article class="card goal"><div class="row">${UI.badges(g)}</div><h3>${esc(g.title)}</h3>${g.notes?`<p class="mut">${esc(g.notes)}</p>`:''}
+  <div class="bar" role="progressbar" aria-valuenow="${g.progress}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.progress}%"></i></div>
+  <div class="row sp"><b>${g.progress}%</b><span class="${D.left(g.deadline)<0&&g.status!=='Completed'?'bad':'mut'}">📅 ${D.fmt(g.deadline)}, ${UI.due(g)}</span></div>
+  <input type="range" min="0" max="100" step="5" value="${g.progress}" data-act="prog" data-id="${g.id}" aria-label="Update progress for ${esc(g.title)}">
+  <div class="row"><button class="btn sm" data-act="edit" data-id="${g.id}">✏️ Edit</button><button class="btn sm danger" data-act="del" data-id="${g.id}">🗑 Delete</button></div></article>`},
+ dash(){const a=Goals.all(),done=a.filter(g=>g.status==='Completed').length,ip=a.filter(g=>g.status==='In Progress').length,
+   avg=a.length?Math.round(a.reduce((s,g)=>s+g.progress,0)/a.length):0,c=Reminders.count(),
+   up=a.filter(g=>g.status!=='Completed').sort((x,y)=>x.deadline.localeCompare(y.deadline)).slice(0,5);
+  return`<div class="head"><h1>Hello, ${esc(Auth.user().name.split(' ')[0])}</h1><button class="btn pri" data-act="new">＋ New goal</button></div>
+  <div class="big">${UI.ring(avg)}<div><h2>Overall progress</h2><p>${done} of ${a.length} goals completed.${c?` ${c} need attention soon.`:' Nothing urgent right now.'}</p></div></div>
+  <div class="grid">${[['🎯','Total goals',a.length],['✅','Completed',done],['🚀','In progress',ip],['⏳','Pending',a.length-done]].map(([i,l,n])=>`<div class="card stat">${i} <span class="mut">${l}</span><b>${n}</b></div>`).join('')}</div>
+  <div class="two"><section class="card"><h3>Upcoming deadlines</h3>${up.length?`<ul class="list">${up.map(g=>`<li><span>${esc(g.title)}</span><span class="${D.left(g.deadline)<0?'bad':'mut'}">${UI.due(g)}</span></li>`).join('')}</ul>`:'<div class="empty">No open goals. Add one to get started.</div>'}</section>
+  <section class="card"><h3>Progress by category</h3><ul class="list">${CATS.map(k=>{const x=a.filter(g=>g.category===k);if(!x.length)return'';const p=Math.round(x.reduce((s,g)=>s+g.progress,0)/x.length);return`<li style="display:block"><div class="row sp"><span>${k} (${x.length})</span><b>${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div></li>`}).join('')}</ul></section></div>`},
+ goals(){const o=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join(''),s=Filters.s;
+  return`<div class="head"><h1>My goals</h1><button class="btn pri" data-act="new">＋ New goal</button></div>
+  <div class="tools"><input id="fq" type="search" placeholder="Search goals" value="${esc(s.q)}" aria-label="Search goals">
+  <select data-f="cat" aria-label="Category"><option value="">All categories</option>${o(CATS,s.cat)}</select>
+  <select data-f="pri" aria-label="Priority"><option value="">All priorities</option>${o(['High','Medium','Low'],s.pri)}</select>
+  <select data-f="st" aria-label="Status"><option value="">All statuses</option>${o(['Not Started','In Progress','Completed'],s.st)}</select>
+  <select data-f="sort" aria-label="Sort by">${[['deadline','Sort: deadline'],['priority','Sort: priority'],['progress','Sort: progress'],['newest','Sort: newest']].map(([v,l])=>`<option value="${v}" ${s.sort===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div id="glist"></div>`},
+ glist(){const r=Filters.apply(Goals.all());$('#glist').innerHTML=r.length?`<div class="grid">${r.map(UI.card).join('')}</div>`:'<div class="card empty">No goals match. Clear a filter or add a new goal.</div>'},
+ rem(){const r=Reminders.get(),sec=(t,l,cls)=>`<section class="card" style="margin-bottom:1rem"><h3>${t}</h3>${l.length?`<ul class="list">${l.map(g=>`<li><span>${esc(g.title)} <span class="badge p-${g.priority}">${g.priority}</span></span><span class="${cls}">${UI.due(g)}</span></li>`).join('')}</ul>`:'<div class="empty">All clear.</div>'}</section>`;
+  return`<div class="head"><h1>Reminders</h1></div>${sec('⚠️ Overdue',r.overdue,'bad')}${sec('⏰ Due in the next 3 days',r.soon,'bad')}${sec('💤 Not started yet',r.idle,'mut')}`},
+ hist(){const a=Goals.all(),done=a.filter(g=>g.status==='Completed').sort((x,y)=>y.completedAt.localeCompare(x.completedAt)),
+  ev=a.flatMap(g=>(g.log||[]).map(l=>({...l,g:g.title}))).sort((x,y)=>y.t-x.t).slice(0,30);
+  return`<div class="head"><h1>History</h1></div><section class="card" style="margin-bottom:1rem"><h3>🏆 Completed goals</h3>${done.length?`<ul class="list">${done.map(g=>`<li><span>${esc(g.title)}</span><span class="mut">${D.fmt(g.completedAt)}</span></li>`).join('')}</ul>`:'<div class="empty">Completed goals will show up here.</div>'}</section>
+  <section class="card"><h3>Recent activity</h3>${ev.length?`<ul class="list">${ev.map(e=>`<li><span>${esc(e.g)}: ${esc(e.m)}</span><span class="mut">${new Date(e.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></li>`).join('')}</ul>`:'<div class="empty">No activity yet.</div>'}</section>`},
+ render(){UI.nav();$('#view').innerHTML=UI[UI.view]();if(UI.view==='goals')UI.glist()},
+ show(){const u=Auth.user();$('#welcome').hidden=!!u||hasEntered;$('#auth').hidden=!!u||!hasEntered;$('#app').hidden=!u;if(u){$('#who').textContent=u.name;UI.render()}},
+ open(id){const g=id&&Goals.all().find(x=>x.id===id);$('#dt').textContent=g?'Edit goal':'New goal';
+  $('#gc').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+  const v={gid:g?g.id:'',gt:g?g.title:'',gn:g?g.notes:'',gc:g?g.category:'Study',gp:g?g.priority:'Medium',gd:g?g.deadline:D.add(14),gs:g?g.status:'Not Started',gr:g?g.progress:0};
+  for(const k in v)$('#'+k).value=v[k];$('#grv').textContent=v.gr;$('#e-title').textContent=$('#e-date').textContent='';$('#dlg').showModal()}
+};
+
+/* ===== events ===== */
+let mode='login';
+let hasEntered=false;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='enter'){hasEntered=true;UI.show()}
+ if(a==='tab'){mode=b.dataset.t;$('#tLogin').setAttribute('aria-selected',mode==='login');$('#tReg').setAttribute('aria-selected',mode==='reg');$('#fReg').hidden=mode==='login';$('#go').textContent=mode==='login'?'Log in':'Create account';$('#aerr').textContent=''}
+ if(a==='auth'){const em=$('#em').value,pw=$('#pw').value;const err=mode==='login'?await Auth.login(em,pw):await Auth.register($('#rn').value,em,pw);$('#aerr').textContent=err||'';if(!err){UI.view='dash';UI.show();const c=Reminders.count();if(c)UI.toast(`${c} goal${c>1?'s':''} need attention`)}}
+ if(a==='demo'){const em='demo@stride.app',u=Auth.users();if(!u[em]){u[em]={name:'Demo User',hash:await Auth.hash('demo1234')};Store.set('st_users',u);Goals.seed(em)}Store.set('st_session',{email:em,name:'Demo User'});UI.view='dash';UI.show()}
+ if(a==='logout'){Auth.logout();UI.show()}
+ if(a==='nav'){UI.view=b.dataset.v;UI.render()}
+ if(a==='new')UI.open();
+ if(a==='edit')UI.open(id);
+ if(a==='close')$('#dlg').close();
+ if(a==='del'){if(b.dataset.sure){Goals.remove(id);UI.render();UI.toast('Goal deleted')}else{b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='🗑 Delete'},3000)}}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.act==='prog'){Goals.update(t.dataset.id,{progress:+t.value});UI.render();UI.toast('Progress updated')}
+ if(t.dataset.f){Filters.s[t.dataset.f]=t.value;UI.glist()}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){Filters.s.q=e.target.value;UI.glist()}if(e.target.id==='gr')$('#grv').textContent=e.target.value});
+$('#gs').addEventListener('change',e=>{if(e.target.value==='Completed'){$('#gr').value=100;$('#grv').textContent=100}});
+$('#gf').addEventListener('submit',e=>{e.preventDefault();
+ const f={title:$('#gt').value,notes:$('#gn').value.trim(),category:$('#gc').value,priority:$('#gp').value,deadline:$('#gd').value,status:$('#gs').value,progress:+$('#gr').value},id=$('#gid').value;
+ const err=Goals.validate(f,!id);$('#e-title').textContent=err.title||'';$('#e-date').textContent=err.date||'';if(err.title||err.date)return;
+ f.title=f.title.trim();id?Goals.update(id,f):Goals.add(f);$('#dlg').close();UI.render();UI.toast(id?'Goal updated':'Goal added')});
+['em','pw'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()}));
+UI.show();
+</script>
+</body>
+</html>
